@@ -1,11 +1,8 @@
--- Development reset: deletes all tables and data, then rebuilds them.
--- Remove these DROP lines once you have real data you want to keep.
-DROP TABLE IF EXISTS registrations;
-DROP TABLE IF EXISTS courses;
-DROP TABLE IF EXISTS users;
+-- Creates the tables if they don't exist yet. Safe to run more than once,
+-- it never deletes data. Use this for production (Render).
 
 -- ===================== USERS =====================
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id            SERIAL PRIMARY KEY,
   name          VARCHAR(100) NOT NULL,
   email         VARCHAR(255) NOT NULL UNIQUE CHECK (email = LOWER(email)),
@@ -16,7 +13,7 @@ CREATE TABLE users (
 );
 
 -- ===================== COURSES =====================
-CREATE TABLE courses (
+CREATE TABLE IF NOT EXISTS courses (
   id          SERIAL PRIMARY KEY,
   code        VARCHAR(20) NOT NULL UNIQUE,
   title       VARCHAR(150) NOT NULL,
@@ -26,7 +23,7 @@ CREATE TABLE courses (
 );
 
 -- ===================== REGISTRATIONS =====================
-CREATE TABLE registrations (
+CREATE TABLE IF NOT EXISTS registrations (
   id         SERIAL PRIMARY KEY,
   student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   course_id  INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
@@ -35,4 +32,4 @@ CREATE TABLE registrations (
 );
 
 -- Speeds up "how many students are in this course?"
-CREATE INDEX idx_registrations_course_id ON registrations (course_id);
+CREATE INDEX IF NOT EXISTS idx_registrations_course_id ON registrations (course_id);
