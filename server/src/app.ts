@@ -5,6 +5,9 @@ import { config } from "./config.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import courseRoutes from "./routes/courses.routes.js";
+import registrationRoutes from "./routes/registrations.routes.js";
+import userRoutes from "./routes/users.routes.js";
 
 export const app = express();
 
@@ -16,6 +19,9 @@ app.use(cookieParser());
 // Routes
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/courses", courseRoutes);
+app.use("/api/registrations", registrationRoutes);
+app.use("/api/users", userRoutes);
 
 // Any route not matched above
 app.use((_req, res) => {

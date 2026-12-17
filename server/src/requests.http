@@ -1,75 +1,112 @@
 @base = http://localhost:5000/api
 
-### 1. Register a student (note the uppercase email)
-POST {{base}}/auth/register
-Content-Type: application/json
-
-{
-  "name": "Ali Khan",
-  "email": "Ali@Test.com",
-  "password": "password123"
-}
-
-### 2. Who am I?
-GET {{base}}/auth/me
-
-### 3. Student tries the admin route (should be 403)
-GET {{base}}/auth/admin-check
-
-### 4. Log out
-POST {{base}}/auth/logout
-
-### 5. Who am I after logout? (should be 401)
-GET {{base}}/auth/me
-
-### 6. Wrong password (should be 401)
+### P1. Log in as admin
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{
-  "email": "ali@test.com",
-  "password": "wrongpassword"
-}
+{ "email": "admin@school.com", "password": "AdminPass123" }
 
-### 7. Log in as admin
+### P2. Create CS101 (capacity 2)
+# @name cs101
+POST {{base}}/courses
+Content-Type: application/json
+
+{ "code": "cs101", "title": "Intro to Programming", "description": "Basics of coding", "capacity": 2 }
+
+### P3. Create CS102 (capacity 1)
+# @name cs102
+POST {{base}}/courses
+Content-Type: application/json
+
+{ "code": "CS102", "title": "Data Structures", "capacity": 1 }
+
+### P4. Duplicate course code (should be 409)
+POST {{base}}/courses
+Content-Type: application/json
+
+{ "code": "CS101", "title": "Copy", "capacity": 10 }
+
+### P5. Invalid capacity (should be 400)
+POST {{base}}/courses
+Content-Type: application/json
+
+{ "code": "CS999", "title": "Bad Course", "capacity": 0 }
+
+### P6. Register student Ali (logs in as Ali)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "Ali Khan", "email": "ali@test.com", "password": "password123" }
+
+### P7. Ali lists courses
+GET {{base}}/courses
+
+### P8. Ali registers for CS102
+# @name aliReg
+POST {{base}}/registrations
+Content-Type: application/json
+
+{ "courseId": {{cs102.response.body.course.id}} }
+
+### P9. Ali registers for CS102 again (should be 409)
+POST {{base}}/registrations
+Content-Type: application/json
+
+{ "courseId": {{cs102.response.body.course.id}} }
+
+### P10. Ali tries to create a course (should be 403)
+POST {{base}}/courses
+Content-Type: application/json
+
+{ "code": "HACK1", "title": "Not allowed", "capacity": 5 }
+
+### P11. Ali's courses
+GET {{base}}/registrations/me
+
+### P12. Register student Sara (logs in as Sara)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "Sara Ahmed", "email": "sara@test.com", "password": "password123" }
+
+### P13. Sara tries CS102 (full, should be 409)
+POST {{base}}/registrations
+Content-Type: application/json
+
+{ "courseId": {{cs102.response.body.course.id}} }
+
+### P14. Sara tries to cancel Ali's registration (should be 404)
+DELETE {{base}}/registrations/{{aliReg.response.body.registration.id}}
+
+### P15. Sara tries the admin student list (should be 403)
+GET {{base}}/users/students
+
+### P16. Log in as admin again
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{
-  "email": "admin@school.com",
-  "password": "AdminPass123"
-}
+{ "email": "admin@school.com", "password": "AdminPass123" }
 
-### 8. Admin route as admin (should work)
-GET {{base}}/auth/admin-check
+### P17. Admin sees all registrations
+GET {{base}}/registrations
 
-### 9. Register the same email again (should be 409)
-POST {{base}}/auth/register
+### P18. Admin lists students
+GET {{base}}/users/students
+
+### P19. Admin stats
+GET {{base}}/users/stats
+
+### P20. Admin edits CS101
+PUT {{base}}/courses/{{cs101.response.body.course.id}}
 Content-Type: application/json
 
-{
-  "name": "Ali Again",
-  "email": "ali@test.com",
-  "password": "password123"
-}
+{ "code": "CS101", "title": "Intro to Programming (Updated)", "description": "Now with Python", "capacity": 30 }
 
-### 10. Try to sneak in as admin (should be created as STUDENT)
-POST {{base}}/auth/register
-Content-Type: application/json
+### P21. Invalid id in URL (should be 400)
+GET {{base}}/courses/abc
 
-{
-  "name": "Sneaky",
-  "email": "sneaky@test.com",
-  "password": "password123",
-  "role": "admin"
-}
+### P22. Admin deletes CS101
+DELETE {{base}}/courses/{{cs101.response.body.course.id}}
 
-### 11. Bad input (should be 400)
-POST {{base}}/auth/register
-Content-Type: application/json
-
-{
-  "name": "A",
-  "email": "not-an-email",
-  "password": "123"
-}
+### P23. Same course again (should be 404)
+GET {{base}}/courses/{{cs101.response.body.course.id}}
