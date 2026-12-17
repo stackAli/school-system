@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import bcrypt from "bcryptjs";
 import { pool } from "../db.js";
 import { HttpError } from "../utils/httpError.js";
+import { isUniqueViolation } from "../utils/pgErrors.js";
 import { clearAuthCookie, setAuthCookie, type Role } from "../utils/auth.js";
 import { loginSchema, registerSchema } from "../validation/auth.schemas.js";
 
@@ -12,12 +13,6 @@ type PublicUser = {
   role: Role;
   created_at: Date;
 };
-
-const isUniqueViolation = (err: unknown) =>
-  typeof err === "object" &&
-  err !== null &&
-  "code" in err &&
-  (err as { code: string }).code === "23505";
 
 // POST /api/auth/register
 export const register: RequestHandler = async (req, res) => {
