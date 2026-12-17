@@ -1,0 +1,75 @@
+@base = http://localhost:5000/api
+
+### 1. Register a student (note the uppercase email)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ali Khan",
+  "email": "Ali@Test.com",
+  "password": "password123"
+}
+
+### 2. Who am I?
+GET {{base}}/auth/me
+
+### 3. Student tries the admin route (should be 403)
+GET {{base}}/auth/admin-check
+
+### 4. Log out
+POST {{base}}/auth/logout
+
+### 5. Who am I after logout? (should be 401)
+GET {{base}}/auth/me
+
+### 6. Wrong password (should be 401)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ali@test.com",
+  "password": "wrongpassword"
+}
+
+### 7. Log in as admin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@school.com",
+  "password": "AdminPass123"
+}
+
+### 8. Admin route as admin (should work)
+GET {{base}}/auth/admin-check
+
+### 9. Register the same email again (should be 409)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ali Again",
+  "email": "ali@test.com",
+  "password": "password123"
+}
+
+### 10. Try to sneak in as admin (should be created as STUDENT)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sneaky",
+  "email": "sneaky@test.com",
+  "password": "password123",
+  "role": "admin"
+}
+
+### 11. Bad input (should be 400)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "A",
+  "email": "not-an-email",
+  "password": "123"
+}
